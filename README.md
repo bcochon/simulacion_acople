@@ -35,9 +35,6 @@ Los gráficos muestran:
 3. La salida del controlador u y sus componentes P e I
 4. La ganancia de la vuelta Γ y las perturbaciones d y n
 
-El panel de estabilidad recalcula en vivo los polos de lazo cerrado y la condición
-de Routh (Kc > Tm·Ki).
-
 Botones **Exportar CSV** y **Guardar captura PNG** para el informe.
 
 ## Figuras para el informe
