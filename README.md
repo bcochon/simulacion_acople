@@ -61,5 +61,3 @@ saturación del actuador.
   más recorte, y el integrador queda acotado a [−36, 0] dB. Así, cuando termina la
   perturbación, la integral libera el filtro.
 - Piso θo ≥ θm = 0 dB (la música). El techo de 16 dB es opcional.
-- El rango de Kc y Ki es provisorio: `[0,15 – 0,6]` y `[0,3 – 1,2]`, es decir, la
-  mitad y el doble de los nominales. Se ajusta en `config.yaml`.

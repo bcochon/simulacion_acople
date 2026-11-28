@@ -24,8 +24,8 @@ controlador:
   # Rango que el equipo considera acorde a la realidad del sistema.
   # SUPUESTO PROVISORIO (mitad y doble de los valores nominales):
   # ajustarlo cuando el TFI lo defina.
-  Kc_rango: [0.15, 0.6]
-  Ki_rango: [0.3, 1.2]
+  Kc_rango: [0.25, 0.5]
+  Ki_rango: [0.5, 1.0]
   # Límites de los sliders (permiten salir del rango y ver la inestabilidad)
   Kc_slider: [0.0, 1.5]
   Ki_slider: [0.0, 10.0]
