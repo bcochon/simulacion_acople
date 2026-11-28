@@ -1,0 +1,44 @@
+# Parámetros del modelo (TFI - Control de acople FBQ2496, Tabla 8)
+# Todas las magnitudes de nivel están en dB relativos al promedio del espectro.
+
+proceso:
+  L: 5.0             # m   - distancia del lazo acústico (parlante -> micrófono)
+  c: 343.0           # m/s - velocidad del sonido  -> tau = L / c ≈ 14,6 ms
+  gamma0: -2.0       # dB/vuelta - ganancia natural de la vuelta (2 dB de margen)
+  theta_m: 0.0       # dB - nivel normal de la frecuencia (piso: la música)
+  techo: 16.0        # dB - techo de saturación de la cadena (+20 dBu - +4 dBu)
+  usar_techo: true   # si es false, el acople sin control crece sin límite
+
+medicion:
+  Tm: 0.05           # s - constante de tiempo del elemento de medición
+
+referencia:
+  theta_i: 10.0      # dB - umbral: nivel máximo tolerado sobre el promedio
+
+controlador:
+  Kc: 0.3            # adimensional (dB/dB) - ganancia proporcional
+  Ki: 0.6            # 1/s - ganancia integral
+  T: 0.005           # s - período de cálculo del DSP
+  u_min: -36.0       # dB - profundidad máxima del filtro notch
+  u_max: 0.0         # dB - el filtro solo puede atenuar
+  # Rango que el equipo considera acorde a la realidad del sistema.
+  # SUPUESTO PROVISORIO (mitad y doble de los valores nominales):
+  # ajustarlo cuando el TFI lo defina.
+  Kc_rango: [0.15, 0.6]
+  Ki_rango: [0.3, 1.2]
+  # Límites de los sliders (permiten salir del rango y ver la inestabilidad)
+  Kc_slider: [0.0, 1.5]
+  Ki_slider: [0.0, 10.0]
+
+perturbacion:          # valores iniciales del panel
+  tipo: pulso          # pulso | rampa | escalon
+  punto: proceso       # proceso (d) | medicion (n)
+  amplitud: 3.0        # dB/vuelta (pulso/escalón en proceso), dB/vuelta/s (rampa), dB (medición)
+  duracion: 1.0        # s
+
+simulacion:
+  dt: 0.0005           # s - paso de integración
+  dt_registro: 0.002   # s - cada cuánto se guarda un punto para graficar
+  ventana: 10.0        # s - ancho de la ventana visible de los gráficos
+  velocidad: 0.5       # factor de tiempo (1 = tiempo real)
+  fps: 30
