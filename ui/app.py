@@ -322,63 +322,60 @@ class VentanaSimulacion(QtWidgets.QMainWindow):
         self.curvas = {}
         self.graficos = []
 
-        def nuevo_grafico(titulo, unidad, fila):
-            grafico = self.layout_graficos.addPlot(row=fila, col=0)
-            grafico.setTitle(titulo, size="10pt")
+        COLUMNAS = 2
+        D, S = QtCore.Qt.DashLine, QtCore.Qt.SolidLine
+        # (título, unidad, curvas [(clave, nombre, color, estilo)], referencia)
+        variables = [
+            ("θo – respuesta (nivel real)", "dB",
+             [("theta_o", "θo", "#1f5fbf", S)], None),
+            ("Punto suma: θi (referencia) − f (medición)", "dB",
+             [("theta_i", "θi referencia (umbral)", "#555", D),
+              ("f", "f medición", "#e08000", S)], None),
+            ("e = θi − f – señal de error", "dB",
+             [("e", "e", "#7b2cbf", S)], (0, "#999", None)),
+            ("P = Kc·e – acción proporcional", "dB",
+             [("P", "P", "#5aa9e6", S)], None),
+            ("I = Ki·∫e – acción integral", "dB",
+             [("I", "I", "#d1495b", S)], None),
+            ("u – salida PI saturada (profundidad del notch)", "dB",
+             [("u", "u", "#1b7f3b", S)],
+             (self.parametros.u_min, ROJO, "−36 dB (límite del filtro)")),
+            ("Γ = Γ0 + d + u – ganancia de la vuelta", "dB/vuelta",
+             [("gamma", "Γ", "#222", S)], (0, ROJO, "Γ > 0 ⇒ acople")),
+            ("d – perturbación (proceso)", "dB/vuelta",
+             [("d", "d", "#f28c28", S)], None),
+            ("n – perturbación (medición)", "dB",
+             [("n", "n", "#e75480", S)], None),
+        ]
+        for indice, (titulo, unidad, curvas, referencia) in enumerate(variables):
+            fila, columna = divmod(indice, COLUMNAS)
+            ultimo = indice == len(variables) - 1
+            grafico = self.layout_graficos.addPlot(
+                row=fila, col=columna,
+                colspan=COLUMNAS - columna if ultimo else 1)
+            grafico.setTitle(titulo, size="9pt")
             grafico.setLabel("left", unidad)
             grafico.showGrid(x=True, y=True, alpha=0.25)
-            leyenda = grafico.addLegend(offset=(5, 5), labelTextSize="9pt")
-            leyenda.setBrush(pg.mkBrush(255, 255, 255, 210))
+            if len(curvas) > 1:
+                leyenda = grafico.addLegend(offset=(5, 5), labelTextSize="9pt")
+                leyenda.setBrush(pg.mkBrush(255, 255, 255, 210))
             if self.graficos:
                 grafico.setXLink(self.graficos[0])
+            if indice + COLUMNAS >= len(variables):
+                grafico.setLabel("bottom", "tiempo", "s")
+            if referencia:
+                valor, color_ref, texto = referencia
+                # ignoreBounds: la línea no fuerza la escala automática del eje
+                grafico.addItem(pg.InfiniteLine(
+                    pos=valor, angle=0,
+                    pen=pg.mkPen(color_ref, width=1, style=QtCore.Qt.DotLine),
+                    label=texto,
+                    labelOpts={"position": 0.93, "color": color_ref}),
+                    ignoreBounds=True)
+            for clave, nombre, color, estilo in curvas:
+                self.curvas[clave] = grafico.plot(
+                    [], [], name=nombre, pen=pg.mkPen(color, width=2.5, style=estilo))
             self.graficos.append(grafico)
-            return grafico
-
-        def agregar_curva(grafico, clave, nombre, color, ancho=2,
-                          estilo=QtCore.Qt.SolidLine):
-            self.curvas[clave] = grafico.plot(
-                [], [], name=nombre,
-                pen=pg.mkPen(color, width=ancho, style=estilo))
-
-        def agregar_linea(grafico, valor, color, texto=None):
-            # ignoreBounds: la línea no fuerza la escala automática del eje
-            linea = pg.InfiniteLine(
-                pos=valor, angle=0,
-                pen=pg.mkPen(color, width=1, style=QtCore.Qt.DotLine),
-                label=texto,
-                labelOpts={"position": 0.93, "color": color})
-            grafico.addItem(linea, ignoreBounds=True)
-
-        grafico_nivel = nuevo_grafico("Nivel de la frecuencia analizada", "dB", 0)
-        agregar_curva(grafico_nivel, "theta_i", "θi referencia (umbral)",
-                      "#555", 2, QtCore.Qt.DashLine)
-        agregar_curva(grafico_nivel, "theta_o", "θo respuesta (nivel real)",
-                      "#1f5fbf", 2.5)
-        agregar_curva(grafico_nivel, "f", "f medición", "#e08000", 2)
-
-        grafico_error = nuevo_grafico("Señal de error  e = θi − f", "dB", 1)
-        agregar_linea(grafico_error, 0, "#999")
-        agregar_curva(grafico_error, "e", "e error", "#7b2cbf", 2.5)
-
-        grafico_controlador = nuevo_grafico(
-            "Salida del controlador (profundidad del filtro notch)", "dB", 2)
-        agregar_linea(grafico_controlador, self.parametros.u_min, ROJO,
-                      "−36 dB (límite del filtro)")
-        agregar_curva(grafico_controlador, "P", "P = Kc·e", "#5aa9e6", 1.5)
-        agregar_curva(grafico_controlador, "I", "I = Ki·∫e", "#d1495b", 1.5)
-        agregar_curva(grafico_controlador, "u", "u salida PI (saturada)",
-                      "#1b7f3b", 2.5)
-
-        grafico_ganancia = nuevo_grafico(
-            "Ganancia de la vuelta y perturbaciones", "dB/vuelta", 3)
-        agregar_linea(grafico_ganancia, 0, ROJO, "Γ > 0 ⇒ acople")
-        agregar_curva(grafico_ganancia, "gamma", "Γ = Γ0 + d + u", "#222", 2.5)
-        agregar_curva(grafico_ganancia, "d", "d perturbación (proceso)",
-                      "#f28c28", 2)
-        agregar_curva(grafico_ganancia, "n",
-                      "n perturbación (medición) [dB]",
-                      "#e75480", 1.5, QtCore.Qt.DashLine)
-        grafico_ganancia.setLabel("bottom", "tiempo", "s")
         return self.layout_graficos
 
     # ----------------------------------------------------------- callbacks
